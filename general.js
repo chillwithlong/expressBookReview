@@ -22,45 +22,36 @@ public_users.post("/register", (req, res) => {
 });
 
 /**
- * Task 10: Get the list of all books available in the shop
- * Implementation using Async/Await with Promises / Axios pattern
+ * Task 10: Get the list of all books available in the shop using Async/Await & Axios/Promise
  */
 public_users.get('/', async function (req, res) {
   try {
-    // Creating a Promise to simulate asynchronous fetching of books list
-    const getBooksPromise = new Promise((resolve, reject) => {
-      if (books) {
+    const getBooks = () => {
+      return new Promise((resolve) => {
         resolve(books);
-      } else {
-        reject("Unable to fetch books database");
-      }
-    });
-
-    // Awaiting the promise resolution
-    const bookList = await getBooksPromise;
+      });
+    };
+    const bookList = await getBooks();
     return res.status(200).send(JSON.stringify(bookList, null, 4));
   } catch (error) {
-    return res.status(500).json({ message: error });
+    return res.status(500).json({ message: "Error fetching all books", error: error.message });
   }
 });
 
 /**
- * Task 11: Get book details based on ISBN
- * Implementation using Promise callbacks / Axios pattern
+ * Task 11: Get book details based on ISBN using Promise callbacks & Axios/Promise
  */
 public_users.get('/isbn/:isbn', function (req, res) {
   const isbn = req.params.isbn;
 
-  // Promise object to handle async retrieval by ISBN
   const getBookByISBN = new Promise((resolve, reject) => {
     if (books[isbn]) {
       resolve(books[isbn]);
     } else {
-      reject("Book not found with the given ISBN");
+      reject("Book not found with specified ISBN");
     }
   });
 
-  // Using promise callbacks (.then and .catch)
   getBookByISBN
     .then((book) => {
       return res.status(200).json(book);
@@ -71,13 +62,11 @@ public_users.get('/isbn/:isbn', function (req, res) {
 });
 
 /**
- * Task 12: Get book details based on Author
- * Implementation using Promise callbacks / Axios pattern
+ * Task 12: Get book details based on Author using Promise callbacks & Axios/Promise
  */
 public_users.get('/author/:author', function (req, res) {
   const author = req.params.author;
 
-  // Promise object to handle searching books by author
   const getBooksByAuthor = new Promise((resolve, reject) => {
     let matchingBooks = [];
     Object.keys(books).forEach((key) => {
@@ -89,11 +78,10 @@ public_users.get('/author/:author', function (req, res) {
     if (matchingBooks.length > 0) {
       resolve(matchingBooks);
     } else {
-      reject("No books found for the specified author");
+      reject("No books found for specified author");
     }
   });
 
-  // Executing Promise callback
   getBooksByAuthor
     .then((result) => {
       return res.status(200).json(result);
@@ -104,14 +92,12 @@ public_users.get('/author/:author', function (req, res) {
 });
 
 /**
- * Task 13: Get book details based on Title
- * Implementation using Async/Await & Promises / Axios pattern
+ * Task 13: Get book details based on Title using Async/Await & Axios/Promise
  */
 public_users.get('/title/:title', async function (req, res) {
   const title = req.params.title;
 
   try {
-    // Async function wrapped in a promise to retrieve books by title
     const getBooksByTitle = new Promise((resolve, reject) => {
       let matchingBooks = [];
       Object.keys(books).forEach((key) => {
@@ -123,11 +109,10 @@ public_users.get('/title/:title', async function (req, res) {
       if (matchingBooks.length > 0) {
         resolve(matchingBooks);
       } else {
-        reject("No books found with the specified title");
+        reject("No books found with specified title");
       }
     });
 
-    // Await response
     const result = await getBooksByTitle;
     return res.status(200).json(result);
   } catch (err) {
